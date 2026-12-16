@@ -79,6 +79,7 @@ export function PomodoroTimer({ books }: PomodoroTimerProps) {
     if (stored) {
       try {
         const parsed = JSON.parse(stored) as PomodoroSettings;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate saved settings from localStorage after mount
         setSettings(parsed);
         setTempSettings(parsed);
         // Only update time if timer is idle

@@ -33,7 +33,7 @@ export interface ReadingActivity {
     isbn13?: string | null; // ISBN-13 for source-agnostic identification
     title: string;
     cover: string | null;
-    authors: any;
+    authors: string;
   };
   profile?: Profile;
   updated_at: string;

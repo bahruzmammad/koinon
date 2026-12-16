@@ -26,6 +26,20 @@ interface UserWithBooks {
   totalBooks: number;
 }
 
+interface ReadingActivityRow {
+  id: string;
+  user_id: string;
+  status: string;
+  progress: number;
+  capacity: number | null;
+  unit: string | null;
+  updated_at: string;
+  title: string;
+  cover: string | null;
+  authors: string;
+  book_key: string;
+}
+
 export async function CommunityFeed({
   communityId,
   page = 1,
@@ -48,7 +62,7 @@ export async function CommunityFeed({
         <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
         <h3 className="font-medium text-foreground">No activity yet</h3>
         <p className="text-muted-foreground text-sm">
-          When members start reading books, they'll appear here.
+          When members start reading books, they&apos;ll appear here.
         </p>
       </div>
     );
@@ -87,9 +101,17 @@ export async function CommunityFeed({
 
   // Group activities by user
   const userBooksMap = new Map<string, ReadingActivity[]>();
-  readingData?.forEach((item: any) => {
+  const readingRows = (readingData ?? []) as ReadingActivityRow[];
+  readingRows.forEach((item) => {
     const activity: ReadingActivity = {
-      ...item,
+      id: item.id,
+      user_id: item.user_id,
+      status: item.status,
+      progress: item.progress,
+      capacity: item.capacity,
+      unit: item.unit,
+      completed: false,
+      updated_at: item.updated_at,
       book: {
         title: item.title,
         cover: item.cover,
@@ -159,7 +181,7 @@ export async function CommunityFeed({
             <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
             <h3 className="font-medium text-foreground">No activity yet</h3>
             <p className="text-muted-foreground text-sm">
-              When members start reading books, they'll appear here.
+              When members start reading books, they&apos;ll appear here.
             </p>
           </div>
         )}

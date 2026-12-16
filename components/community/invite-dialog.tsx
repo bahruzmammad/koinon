@@ -34,6 +34,7 @@ export function InviteDialog({
   useEffect(() => {
     // Prefer slug for user-friendly URLs, fallback to ID
     const identifier = communitySlug || communityId;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- window is only available after mount
     setInviteLink(
       `${window.location.origin}/dashboard/communities/${identifier}/join`
     );

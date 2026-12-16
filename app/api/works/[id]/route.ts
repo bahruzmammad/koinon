@@ -15,6 +15,20 @@ export interface WorkDetails {
   source: "openlibrary";
 }
 
+interface OpenLibraryAuthorRef {
+  author?: { key?: string };
+}
+
+interface OpenLibraryWorkPayload {
+  authors?: OpenLibraryAuthorRef[];
+  covers?: number[];
+  subjects?: string[];
+  title?: string;
+  subtitle?: string;
+  description?: string | { value?: string };
+  first_publish_year?: number;
+}
+
 // Fetch work from Open Library by work key
 async function getWorkFromOpenLibrary(
   workKey: string
@@ -29,10 +43,10 @@ async function getWorkFromOpenLibrary(
       return null;
     }
 
-    const work = await workResponse.json();
+    const work: OpenLibraryWorkPayload = await workResponse.json();
 
     // Get authors in parallel
-    const authorPromises = (work.authors || []).map(async (authorRef: any) => {
+    const authorPromises = (work.authors || []).map(async (authorRef) => {
       const authorKey = authorRef.author?.key;
       if (!authorKey) return null;
 
@@ -63,11 +77,14 @@ async function getWorkFromOpenLibrary(
     // Get subjects
     const subjects = work.subjects?.slice(0, 10) || [];
 
-    const description = work.description?.value || work.description || null;
+    const description =
+      (typeof work.description === "string"
+        ? work.description
+        : work.description?.value) || null;
 
     return {
       workKey,
-      title: work.title,
+      title: work.title || "Untitled",
       subtitle: work.subtitle || null,
       authors,
       cover,

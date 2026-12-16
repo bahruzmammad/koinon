@@ -56,7 +56,7 @@ export default async function UserProfilePage({
 
   // If allowed, fetch user's books
   let userBooks = null;
-  let stats = {
+  const stats = {
     total: 0,
     reading: 0,
     completed: 0,

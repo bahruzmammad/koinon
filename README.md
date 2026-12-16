@@ -26,7 +26,7 @@ A book management and community platform built with Next.js and Supabase.
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+
 - pnpm (or npm/yarn)
 - Supabase account
 

@@ -184,6 +184,7 @@ export function PresenceProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset loaded state when the user changes
     setHasLoadedStatus(false);
     loadCurrentStatus();
 
@@ -293,6 +294,7 @@ export function PresenceProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clear loading when signed out
       setIsLoading(false);
       return;
     }

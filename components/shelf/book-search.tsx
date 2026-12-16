@@ -28,6 +28,7 @@ export function BookSearch() {
   // Debounced search using API route
   useEffect(() => {
     if (query.length < 2) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clear stale results when the query is too short
       setResults([]);
       setIsOpen(false);
       return;

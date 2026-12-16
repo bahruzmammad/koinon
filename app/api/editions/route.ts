@@ -27,6 +27,33 @@ export interface EditionsResponse {
   source: "openlibrary";
 }
 
+interface OpenLibraryEdition {
+  key?: string;
+  title?: string;
+  covers?: number[];
+  isbn_13?: string[];
+  isbn_10?: string[];
+  publishers?: string[];
+  publish_date?: string;
+  number_of_pages?: number;
+  physical_format?: string;
+  languages?: { key?: string }[];
+}
+
+interface OpenLibraryEditionsPayload {
+  entries?: OpenLibraryEdition[];
+  size?: number;
+}
+
+interface OpenLibraryWork {
+  title?: string;
+}
+
+type EditionWithMeta = BookEdition & {
+  _hasCover: boolean;
+  _publishYear: number;
+};
+
 // Fetch editions from Open Library with pagination
 async function getEditionsFromOpenLibrary(
   workKey: string,
@@ -48,7 +75,7 @@ async function getEditionsFromOpenLibrary(
       return null;
     }
 
-    const work = await workResponse.json();
+    const work: OpenLibraryWork = await workResponse.json();
 
     // Fetch editions with offset (Open Library supports offset and limit)
     const offset = (page - 1) * limit;
@@ -62,7 +89,8 @@ async function getEditionsFromOpenLibrary(
       return null;
     }
 
-    const editionsData = await editionsResponse.json();
+    const editionsData: OpenLibraryEditionsPayload =
+      await editionsResponse.json();
     console.log(
       `Open Library returned ${
         editionsData.entries?.length || 0
@@ -72,13 +100,13 @@ async function getEditionsFromOpenLibrary(
     const size = editionsData.size || 0; // Total count from Open Library
 
     // Map to our format with metadata for sorting
-    const mappedEditions = rawEditions.map((edition: any) => {
-      const editionKey = edition.key?.replace("/books/", "") || null;
+    const mappedEditions: EditionWithMeta[] = rawEditions.map((edition) => {
+      const editionKey = edition.key?.replace("/books/", "") ?? "";
       const editionCoverId = edition.covers?.[0];
 
       return {
         key: editionKey,
-        title: edition.title || work.title,
+        title: edition.title || work.title || "Untitled",
         isbn13: edition.isbn_13?.[0] || null,
         isbn10: edition.isbn_10?.[0] || null,
         cover: editionCoverId
@@ -100,7 +128,7 @@ async function getEditionsFromOpenLibrary(
 
     // Remove duplicates by ISBN (prefer editions with covers)
     const seenISBNs = new Set<string>();
-    const uniqueEditions = mappedEditions.filter((ed: any) => {
+    const uniqueEditions = mappedEditions.filter((ed) => {
       const isbn = ed.isbn13 || ed.isbn10;
       if (!isbn) return true; // Keep editions without ISBN
       if (seenISBNs.has(isbn)) return false;
@@ -109,7 +137,7 @@ async function getEditionsFromOpenLibrary(
     });
 
     // Sort by: has cover > newer publication > title
-    const sortedEditions = uniqueEditions.sort((a: any, b: any) => {
+    const sortedEditions = uniqueEditions.sort((a, b) => {
       // Prioritize editions with covers
       if (a._hasCover !== b._hasCover) return b._hasCover ? 1 : -1;
       // Then by publication year (newer first)
@@ -120,10 +148,18 @@ async function getEditionsFromOpenLibrary(
     });
 
     // Remove internal properties
-    const editions: BookEdition[] = sortedEditions.map((ed: any) => {
-      const { _hasCover, _publishYear, ...cleanEdition } = ed;
-      return cleanEdition;
-    });
+    const editions: BookEdition[] = sortedEditions.map((ed) => ({
+      key: ed.key,
+      title: ed.title,
+      isbn13: ed.isbn13 ?? null,
+      isbn10: ed.isbn10 ?? null,
+      cover: ed.cover ?? null,
+      publisher: ed.publisher ?? null,
+      publish_date: ed.publish_date ?? null,
+      page_count: ed.page_count ?? null,
+      format: ed.format ?? null,
+      language: ed.language ?? null,
+    }));
 
     const totalPages = Math.ceil(size / limit);
 
