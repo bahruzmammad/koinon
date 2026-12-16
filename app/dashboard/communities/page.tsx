@@ -40,7 +40,7 @@ export default async function CommunitiesPage() {
       .eq("community_members.user_id", user.id);
 
     if (!error && data) {
-      communities = data.map((item: any) => ({
+      communities = data.map((item) => ({
         ...item,
         user_role: item.community_members[0].role,
         member_count: item.member_count[0]?.count || 0,
@@ -73,7 +73,7 @@ export default async function CommunitiesPage() {
           </div>
           <h3 className="text-lg font-semibold mb-2">No communities yet</h3>
           <p className="text-muted-foreground max-w-sm mb-6">
-            You haven't joined any communities yet. Create one to get started!
+            You haven&apos;t joined any communities yet. Create one to get started!
           </p>
           <CreateCommunityDialog />
         </div>

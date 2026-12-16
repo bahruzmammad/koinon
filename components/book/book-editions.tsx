@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,13 +21,7 @@ export function BookEditions({ workKey }: BookEditionsProps) {
   >(null);
   const [isLoadingEditions, setIsLoadingEditions] = useState(false);
 
-  useEffect(() => {
-    if (workKey) {
-      fetchEditions(workKey, 1);
-    }
-  }, [workKey]);
-
-  const fetchEditions = async (key: string, page: number) => {
+  const fetchEditions = useCallback(async (key: string, page: number) => {
     setIsLoadingEditions(true);
     try {
       console.log(`Fetching editions for work key: ${key}, page: ${page}`);
@@ -55,7 +49,14 @@ export function BookEditions({ workKey }: BookEditionsProps) {
     } finally {
       setIsLoadingEditions(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (workKey) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- fetching editions toggles the loading state
+      fetchEditions(workKey, 1);
+    }
+  }, [workKey, fetchEditions]);
 
   const loadMoreEditions = () => {
     if (editionsPagination && editionsPagination.hasMore && workKey) {

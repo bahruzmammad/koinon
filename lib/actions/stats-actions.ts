@@ -206,10 +206,9 @@ function calculateStreaks(
 
   // Check if user read today or yesterday to start counting streak
   if (sortedDays[0] === todayStr || sortedDays[0] === yesterdayStr) {
-    let expectedDate = new Date(sortedDays[0]);
+    const expectedDate = new Date(sortedDays[0]);
 
     for (const day of sortedDays) {
-      const dayDate = new Date(day);
       const expectedStr = expectedDate.toISOString().split("T")[0];
 
       if (day === expectedStr) {

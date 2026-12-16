@@ -103,8 +103,8 @@ export function UserBooksCard({
               </h4>
               {activity.book.authors && (
                 <p className="text-xs text-muted-foreground truncate">
-                  {JSON.parse(activity.book.authors)
-                    .map((a: any) => a.name)
+                  {(JSON.parse(activity.book.authors) as { name: string }[])
+                    .map((a) => a.name)
                     .join(", ")}
                 </p>
               )}

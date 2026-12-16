@@ -29,6 +29,46 @@ export interface BookEditionDetails {
   } | null;
 }
 
+interface OpenLibraryAuthorRef {
+  author?: { key?: string };
+  key?: string;
+}
+
+interface OpenLibraryDescription {
+  value?: string;
+}
+
+interface OpenLibraryEditionPayload {
+  authors?: OpenLibraryAuthorRef[];
+  covers?: number[];
+  isbn_13?: string[];
+  isbn_10?: string[];
+  title?: string;
+  subtitle?: string;
+  publish_date?: string;
+  publishers?: string[];
+  number_of_pages?: number;
+  description?: string | OpenLibraryDescription;
+  subjects?: string[];
+  physical_format?: string;
+  languages?: { key?: string }[];
+  works?: { key?: string }[];
+}
+
+interface OpenLibraryWorkPayload {
+  authors?: OpenLibraryAuthorRef[];
+  title?: string;
+  description?: string | OpenLibraryDescription;
+  subjects?: string[];
+}
+
+function getDescription(
+  description: string | OpenLibraryDescription | undefined
+): string | null {
+  if (!description) return null;
+  return typeof description === "string" ? description : description.value || null;
+}
+
 // Fetch specific book edition from Open Library by edition key
 async function getBookEditionFromOpenLibrary(
   bookKey: string
@@ -43,11 +83,11 @@ async function getBookEditionFromOpenLibrary(
       return null;
     }
 
-    const book = await bookResponse.json();
+    const book: OpenLibraryEditionPayload = await bookResponse.json();
 
     // Get work key and fetch work details for description and subjects
     const workKey = book.works?.[0]?.key?.replace("/works/", "") || null;
-    let work = null;
+    let work: OpenLibraryWorkPayload | null = null;
     if (workKey) {
       const workResponse = await fetchFromOpenLibrary(
         `https://openlibrary.org/works/${workKey}.json`
@@ -59,7 +99,7 @@ async function getBookEditionFromOpenLibrary(
 
     // Get authors in parallel (prefer edition authors, fallback to work authors)
     const authorRefs = book.authors || work?.authors || [];
-    const authorPromises = authorRefs.map(async (authorRef: any) => {
+    const authorPromises = authorRefs.map(async (authorRef) => {
       const authorKey = authorRef.author?.key || authorRef.key;
       if (!authorKey) return null;
 
@@ -92,18 +132,14 @@ async function getBookEditionFromOpenLibrary(
 
     // Get description (prefer edition, fallback to work)
     const description =
-      book.description?.value ||
-      book.description ||
-      work?.description?.value ||
-      work?.description ||
-      null;
+      getDescription(book.description) || getDescription(work?.description);
 
     return {
       isbn13: book.isbn_13?.[0] || null,
       isbn10: book.isbn_10?.[0] || null,
       openLibraryKey: bookKey,
       workKey: workKey,
-      title: book.title || work?.title,
+      title: book.title || work?.title || "Untitled",
       subtitle: book.subtitle || null,
       authors,
       cover,

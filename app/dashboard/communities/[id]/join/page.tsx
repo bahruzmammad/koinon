@@ -163,7 +163,7 @@ export default function JoinCommunityPage({
             <Users className="h-8 w-8 text-muted-foreground" />
           </div>
           <p className="text-center text-muted-foreground">
-            You've been invited to join this community.
+            You&apos;ve been invited to join this community.
           </p>
         </CardContent>
         <CardFooter className="flex flex-col gap-2">
